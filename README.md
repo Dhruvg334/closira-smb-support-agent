@@ -24,17 +24,21 @@ The assistant can:
 - Generate a structured conversation summary
 - Use Gemini for summary generation when available
 - Fall back to local summary generation if Gemini is unavailable
+- Run through a LangGraph-based workflow
 
-The assignment expects a Python-based AI workflow that handles FAQ answering, lead qualification, escalation detection, and conversation summary generation. It also requires a GitHub repo, `prompt_design.md`, test transcripts, README, and a short walkthrough video. :contentReference[oaicite:0]{index=0}
+The focus of this prototype is not to build a generic chatbot.
+
+The focus is to demonstrate a controlled AI workflow for SMB customer communication where SOP grounding, escalation safety, and workflow structure matter.
 
 ---
 
 ## 2. Current Stage
 
-This repository currently includes the **Stage 2 implementation**.
+This repository currently includes the **Stage 3 implementation**.
 
-Stage 2 includes:
+Stage 3 includes:
 
+- LangGraph-based workflow orchestration
 - SOP-only FAQ answering
 - Rule-based escalation detection
 - Lead qualification
@@ -44,7 +48,9 @@ Stage 2 includes:
 - JSONL escalation logging
 - Debug visibility for provider configuration
 
-Gemini is not treated as a hard dependency. If Gemini is unavailable, misconfigured, rate-limited, or returns invalid JSON, the app falls back to the local deterministic summary engine.
+Gemini is not treated as a hard dependency.
+
+If Gemini is unavailable, misconfigured, rate-limited, or returns invalid JSON, the app falls back to the local deterministic summary engine.
 
 ---
 
@@ -81,7 +87,7 @@ The current SOP includes:
 - python-dotenv
 - Google Generative AI SDK
 - Gemini API as optional provider
-- Local deterministic fallback provider
+- LangGraph
 - JSON SOP data
 - JSONL escalation logging
 - CLI interface
@@ -100,6 +106,11 @@ The current SOP includes:
     │   ├── domain/
     │   │   ├── __init__.py
     │   │   └── models.py
+    │   |
+    │   ├── graph/
+    │   │   ├── __init__.py
+    │   │   ├── nodes.py
+    │   │   └── workflow.py
     │   |
     │   ├── providers/
     │   │   ├── __init__.py
@@ -210,6 +221,10 @@ If Gemini is configured correctly, the panel should show:
 If Gemini is disabled or unavailable, it should show:
 
     Summary Provider: LocalFallbackProvider
+
+The panel should also show:
+
+    Workflow: LangGraph
 
 ---
 
@@ -378,7 +393,36 @@ This avoids committing runtime logs while keeping the logging mechanism availabl
 
 ---
 
-## 12. Provider and Fallback Design
+## 12. LangGraph Workflow
+
+The workflow is orchestrated using LangGraph.
+
+The graph includes these nodes:
+
+1. `receive_input`
+2. `update_profile`
+3. `escalation_detection`
+4. `sop_answering`
+5. `lead_qualification`
+6. `human_handoff`
+7. `summary`
+
+The routing logic is explicit:
+
+- Summary command routes directly to the summary node.
+- Escalation trigger routes to the human handoff node.
+- Out-of-scope SOP answer routes to the human handoff node.
+- Valid SOP answer routes to the lead qualification node.
+
+This keeps business logic and workflow orchestration separate.
+
+The services contain the business rules.
+
+LangGraph controls the state transitions.
+
+---
+
+## 13. Provider and Fallback Design
 
 The project uses a provider abstraction.
 
@@ -407,13 +451,12 @@ This design keeps the workflow usable even when the external LLM provider is una
 
 ---
 
-## 13. Current Limitations
+## 14. Current Limitations
 
 This is still a prototype.
 
 Current limitations:
 
-- No LangGraph implementation yet
 - No frontend
 - No vector database
 - No real WhatsApp, email, or phone integration
@@ -425,26 +468,19 @@ Current limitations:
 
 ---
 
-## 14. Next Planned Stages
-
-### Stage 3
-
-- Refactor the workflow into LangGraph nodes
-- Preserve the current service layer
-- Keep Gemini and local fallback providers
-- Make the workflow state transitions more explicit
+## 15. Next Planned Stage
 
 ### Stage 4
 
 - Add final test transcripts
-- Expand `prompt_design.md`
+- Expand final documentation
 - Add sample escalation logs
 - Prepare final GitHub submission
 - Record walkthrough video
 
 ---
 
-## 15. Design Philosophy
+## 16. Design Philosophy
 
 This project intentionally separates business logic from LLM usage.
 
@@ -453,3 +489,11 @@ The LLM is not the source of truth.
 The SOP is the source of truth.
 
 This makes the system more reliable for SMB customer communication, where unsupported or overconfident answers can create operational risk.
+
+The project also separates workflow orchestration from business logic.
+
+LangGraph controls the flow.
+
+The service layer controls the rules.
+
+This separation makes the project easier to test, debug, and extend.

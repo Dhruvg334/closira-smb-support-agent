@@ -11,12 +11,11 @@ The workflow demonstrates:
 3. Escalation detection and reason logging
 4. Structured conversation summary generation
 5. Optional Gemini-based summary generation with local fallback
+6. LangGraph-based workflow orchestration
 
 The goal is not to build a general chatbot.
 
 The goal is to build a controlled, SOP-grounded customer communication workflow that can behave safely in realistic SMB conversations.
-
-The assignment asks for an AI workflow that handles FAQ answering, lead qualification, escalation detection, and structured summary generation. It also specifically asks for prompt design reasoning, hallucination prevention, confidence-based escalation, and tone/persona definition. :contentReference[oaicite:1]{index=1}
 
 ---
 
@@ -235,7 +234,7 @@ This gave the project a stable foundation before adding Gemini.
 
 ## 10. Stage 2 Gemini Provider
 
-Stage 2 adds Gemini as an optional provider.
+Stage 2 added Gemini as an optional provider.
 
 Gemini is currently used for structured conversation summary generation.
 
@@ -323,11 +322,74 @@ This is closer to how production workflows are often structured: external LLMs a
 
 ---
 
-## 14. Current Prompt and Workflow Boundary
+## 14. LangGraph Workflow Design
 
-The project currently has two layers:
+Stage 3 refactors the workflow into a LangGraph state graph.
 
-### Workflow layer
+The graph contains these nodes:
+
+1. `receive_input`
+2. `update_profile`
+3. `escalation_detection`
+4. `sop_answering`
+5. `lead_qualification`
+6. `human_handoff`
+7. `summary`
+
+The routing logic is explicit:
+
+- If the user asks for summary, the workflow routes directly to the summary node.
+- If escalation is detected, the workflow routes to human handoff.
+- If the SOP answer is out of scope, the workflow routes to human handoff.
+- If the SOP answer is valid, the workflow routes to lead qualification.
+
+The existing service layer is preserved.
+
+This is intentional because the services contain the business logic, while LangGraph controls orchestration.
+
+This separation makes the project easier to test, debug, and extend.
+
+---
+
+## 15. Workflow State Design
+
+The workflow carries a conversation state object that includes:
+
+- Message history
+- Customer profile
+- Unanswered count
+- SOP gaps
+- Escalation status
+- Escalation reason
+- Session completion status
+- Last AI response
+
+The LangGraph state also carries runtime values such as:
+
+- Current user message
+- SOP data
+- Selected LLM provider
+- Whether the message is a summary request
+- Whether escalation is required
+- Latest answer result
+
+This makes the workflow explicit and inspectable.
+
+---
+
+## 16. Current Prompt and Workflow Boundary
+
+The project currently has three layers:
+
+### Workflow orchestration layer
+
+Responsible for:
+
+- Routing between workflow stages
+- Deciding the next node
+- Managing the LangGraph state transition
+
+### Service/business logic layer
 
 Responsible for:
 
@@ -335,26 +397,26 @@ Responsible for:
 - Escalation detection
 - Customer profile updates
 - Logging
-- Provider selection
-- Fallback handling
+- Local summary generation
 
-### LLM layer
+### LLM provider layer
 
 Responsible for:
 
 - Structured conversation summary generation when Gemini is available
+- Local fallback when Gemini is unavailable
 
 This separation keeps the workflow easier to test and debug.
 
 ---
 
-## 15. Trade-Offs
+## 17. Trade-Offs
 
 Current trade-offs:
 
 1. SOP matching is keyword-based, not semantic.
 2. Gemini is used only for summary generation.
-3. No LangGraph implementation yet.
+3. The LangGraph state uses a dictionary wrapper around the typed conversation state.
 4. No frontend is included.
 5. No vector database is included.
 6. No human handoff dashboard is included.
@@ -364,11 +426,10 @@ These trade-offs are acceptable at this stage because the focus is on building a
 
 ---
 
-## 16. Production Improvements
+## 18. Production Improvements
 
 In a production version, I would add:
 
-- LangGraph state graph
 - Larger SOP retrieval using vector search
 - Pydantic validation for all LLM outputs
 - Retry handling with exponential backoff
@@ -379,10 +440,12 @@ In a production version, I would add:
 - Admin interface for SOP updates
 - Automated regression tests for escalation scenarios
 - Evaluation dataset for expected AI behaviours
+- Typed LangGraph state schema instead of a generic dictionary
+- Role-based dashboard for human review
 
 ---
 
-## 17. Summary of Design Reasoning
+## 19. Summary of Design Reasoning
 
 The main design decision is simple:
 
@@ -395,3 +458,13 @@ This makes the assistant:
 - Easier to debug
 - More reliable under API failure
 - Better aligned with real SMB customer communication needs
+
+The second major design decision is separation of concerns.
+
+LangGraph controls orchestration.
+
+The service layer controls business logic.
+
+The provider layer controls model usage.
+
+This creates a cleaner and more extensible architecture than placing all logic inside one script.

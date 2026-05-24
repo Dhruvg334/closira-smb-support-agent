@@ -1,4 +1,5 @@
 import os
+from typing import Any
 
 from dotenv import load_dotenv
 from rich.console import Console
@@ -6,8 +7,8 @@ from rich.panel import Panel
 
 from app.config import ROOT_DIR, SOP_PATH
 from app.domain.models import ConversationState
+from app.graph.workflow import build_support_workflow
 from app.providers.llm_provider import LocalFallbackProvider, LLMProvider
-from app.services.conversation import ConversationService
 from app.services.sop_loader import load_sop
 
 
@@ -46,23 +47,20 @@ def build_llm_provider() -> LLMProvider:
 def main() -> None:
     sop = load_sop(SOP_PATH)
     llm_provider = build_llm_provider()
+    workflow = build_support_workflow()
 
-    service = ConversationService(
-        sop=sop,
-        llm_provider=llm_provider,
-    )
-
-    state = ConversationState()
+    conversation_state = ConversationState()
     provider_name = llm_provider.__class__.__name__
 
     console.print(
         Panel.fit(
             "Closira / Breakout AI Support Workflow Prototype\n\n"
             "Business: Bloom Aesthetics Clinic\n"
+            "Workflow: LangGraph\n"
             f"Summary Provider: {provider_name}\n\n"
             "Type 'summary' to generate final conversation summary.\n"
             "Type 'quit' to exit without summary.",
-            title="Stage 2 CLI",
+            title="Stage 3 CLI",
         )
     )
 
@@ -77,12 +75,24 @@ def main() -> None:
             console.print("[yellow]Exited without summary.[/yellow]")
             break
 
-        state = service.process_user_message(state, user_message)
+        graph_state: dict[str, Any] = {
+            "current_user_message": user_message,
+            "conversation_state": conversation_state,
+            "sop": sop,
+            "llm_provider": llm_provider,
+            "is_summary_request": False,
+            "escalation_required": False,
+            "escalation_reason": None,
+            "answer_result": None,
+        }
+
+        result = workflow.invoke(graph_state)
+        conversation_state = result["conversation_state"]
 
         console.print("\n[bold green]AI Assistant:[/bold green]")
-        console.print(state.last_ai_response)
+        console.print(conversation_state.last_ai_response)
 
-        if state.session_complete:
+        if conversation_state.session_complete:
             console.print("\n[bold yellow]Session complete.[/bold yellow]")
             break
 
