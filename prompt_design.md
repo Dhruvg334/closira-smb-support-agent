@@ -19,7 +19,21 @@ The goal is to build a controlled, SOP-grounded customer communication workflow 
 
 ---
 
-## 2. Core System Behaviour
+## 2. System Prompt Philosophy
+
+The system is designed around a simple rule:
+
+The assistant should only answer from the approved SOP.
+
+If the SOP does not contain the answer, the assistant should escalate instead of guessing.
+
+This philosophy is implemented through workflow rules, not only through natural language prompting.
+
+That makes the prototype more predictable and easier to evaluate.
+
+---
+
+## 3. Core System Behaviour
 
 The assistant should:
 
@@ -39,7 +53,7 @@ It should behave like a reliable first-line SMB support assistant.
 
 ---
 
-## 3. SOP as Source of Truth
+## 4. SOP as Source of Truth
 
 The assistant operates on the SOP stored in:
 
@@ -60,7 +74,7 @@ If the answer is not present in the SOP, the assistant escalates instead of gues
 
 ---
 
-## 4. Hallucination Prevention
+## 5. Hallucination Prevention
 
 Hallucination prevention is handled at the workflow level, not only through prompting.
 
@@ -89,9 +103,9 @@ This is safer than allowing the model to generate a plausible but unsupported an
 
 ---
 
-## 5. Escalation Logic
+## 6. Escalation Logic
 
-Escalation is rule-based in the current stage.
+Escalation is rule-based in the current prototype.
 
 The assistant escalates for:
 
@@ -118,7 +132,7 @@ Escalations are logged in JSONL format for review.
 
 ---
 
-## 6. Confidence-Based Escalation
+## 7. Confidence-Based Escalation
 
 The current implementation uses a practical confidence-style approach.
 
@@ -159,7 +173,7 @@ In a production version, this could be extended with:
 
 ---
 
-## 7. Lead Qualification Design
+## 8. Lead Qualification Design
 
 The assistant collects three qualification fields:
 
@@ -189,7 +203,7 @@ This is more natural than asking the user again which service they are intereste
 
 ---
 
-## 8. Tone and Persona
+## 9. Tone and Persona
 
 The assistant tone is:
 
@@ -209,7 +223,7 @@ This keeps the user informed without pretending the AI can handle sensitive situ
 
 ---
 
-## 9. Stage 1 Design
+## 10. Stage 1 Design
 
 Stage 1 used a local deterministic fallback engine.
 
@@ -232,7 +246,7 @@ This gave the project a stable foundation before adding Gemini.
 
 ---
 
-## 10. Stage 2 Gemini Provider
+## 11. Stage 2 Gemini Provider
 
 Stage 2 added Gemini as an optional provider.
 
@@ -248,7 +262,7 @@ Gemini is better used for summarizing already-controlled conversation state.
 
 ---
 
-## 11. Gemini Summary Prompt
+## 12. Gemini Summary Prompt
 
 The Gemini summary prompt instructs the model to:
 
@@ -276,7 +290,7 @@ If the response cannot be parsed or validated, the local summary provider is use
 
 ---
 
-## 12. Gemini Fallback Reliability
+## 13. Gemini Fallback Reliability
 
 Gemini is implemented as an optional provider, not a single point of failure.
 
@@ -303,7 +317,7 @@ This keeps the workflow usable even if the external model provider fails.
 
 ---
 
-## 13. Why Gemini Is Not Used for Every Response
+## 14. Why Gemini Is Not Used for Every Response
 
 Using Gemini for every response would make the prototype more dependent on external model behaviour.
 
@@ -322,9 +336,9 @@ This is closer to how production workflows are often structured: external LLMs a
 
 ---
 
-## 14. LangGraph Workflow Design
+## 15. LangGraph Workflow Design
 
-Stage 3 refactors the workflow into a LangGraph state graph.
+Stage 3 refactored the workflow into a LangGraph state graph.
 
 The graph contains these nodes:
 
@@ -351,7 +365,7 @@ This separation makes the project easier to test, debug, and extend.
 
 ---
 
-## 15. Workflow State Design
+## 16. Workflow State Design
 
 The workflow carries a conversation state object that includes:
 
@@ -377,7 +391,7 @@ This makes the workflow explicit and inspectable.
 
 ---
 
-## 16. Current Prompt and Workflow Boundary
+## 17. Current Prompt and Workflow Boundary
 
 The project currently has three layers:
 
@@ -410,7 +424,25 @@ This separation keeps the workflow easier to test and debug.
 
 ---
 
-## 17. Trade-Offs
+## 18. Test Coverage by Scenario
+
+The repository includes test transcripts for:
+
+1. In-SOP question
+2. Out-of-scope question
+3. Escalation trigger
+4. Lead qualification
+5. Conversation summary
+
+These transcripts are stored in:
+
+    test_transcripts/
+
+They show expected user input, assistant response, internal state outcome, and result.
+
+---
+
+## 19. Trade-Offs
 
 Current trade-offs:
 
@@ -426,7 +458,7 @@ These trade-offs are acceptable at this stage because the focus is on building a
 
 ---
 
-## 18. Production Improvements
+## 20. Production Improvements
 
 In a production version, I would add:
 
@@ -445,7 +477,7 @@ In a production version, I would add:
 
 ---
 
-## 19. Summary of Design Reasoning
+## 21. Summary of Design Reasoning
 
 The main design decision is simple:
 

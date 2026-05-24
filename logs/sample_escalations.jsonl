@@ -1,0 +1,3 @@
+{"timestamp":"2026-05-24T00:00:00+00:00","event_type":"escalation","reason":"Out-of-scope question not covered by SOP","latest_user_message":"Do you offer laser hair removal?","customer_profile":{},"sop_gaps":["Do you offer laser hair removal?"]}
+{"timestamp":"2026-05-24T00:00:00+00:00","event_type":"escalation","reason":"Medical question detected","latest_user_message":"Is Botox safe if I am pregnant?","customer_profile":{"service_interest":"Botox","booking_for":null,"preferred_booking_channel":null},"sop_gaps":[]}
+{"timestamp":"2026-05-24T00:00:00+00:00","event_type":"escalation","reason":"Complaint or frustrated sentiment detected","latest_user_message":"I am unhappy with your service and want to complain.","customer_profile":{},"sop_gaps":[]}

@@ -32,11 +32,33 @@ The focus is to demonstrate a controlled AI workflow for SMB customer communicat
 
 ---
 
-## 2. Current Stage
+## 2. Assignment Coverage
 
-This repository currently includes the **Stage 3 implementation**.
+The assignment asks for a Python-based AI workflow that handles four stages:
 
-Stage 3 includes:
+| Required Stage | Implementation |
+|---|---|
+| FAQ Answering | SOP-only answer engine in `app/services/sop_answering.py` |
+| Lead Qualification | Customer profile extraction and follow-up questions in `app/services/qualification.py` |
+| Escalation Detection | Rule-based escalation engine in `app/services/escalation.py` |
+| Conversation Summary | Gemini summary provider with local fallback |
+
+The repository also includes:
+
+- `README.md`
+- `prompt_design.md`
+- `test_transcripts/`
+- SOP data file
+- Sample escalation logs
+- LangGraph workflow implementation
+
+---
+
+## 3. Current Implementation
+
+This repository currently includes the final prototype implementation.
+
+It includes:
 
 - LangGraph-based workflow orchestration
 - SOP-only FAQ answering
@@ -47,6 +69,7 @@ Stage 3 includes:
 - Local fallback summary generation
 - JSONL escalation logging
 - Debug visibility for provider configuration
+- Test transcripts for all required behaviours
 
 Gemini is not treated as a hard dependency.
 
@@ -54,7 +77,7 @@ If Gemini is unavailable, misconfigured, rate-limited, or returns invalid JSON, 
 
 ---
 
-## 3. Business SOP Used
+## 4. Business SOP Used
 
 The assistant operates on the SOP file:
 
@@ -79,7 +102,7 @@ The current SOP includes:
 
 ---
 
-## 4. Tech Stack
+## 5. Tech Stack
 
 - Python
 - Pydantic
@@ -94,7 +117,7 @@ The current SOP includes:
 
 ---
 
-## 5. Project Structure
+## 6. Project Structure
 
     closira-smb-support-agent/
     |
@@ -131,9 +154,15 @@ The current SOP includes:
     │   └── bloom_aesthetics_sop.json
     |
     ├── logs/
-    │   └── .gitkeep
+    │   ├── .gitkeep
+    │   └── sample_escalations.jsonl
     |
     ├── test_transcripts/
+    │   ├── 01_in_sop_question.md
+    │   ├── 02_out_of_scope_question.md
+    │   ├── 03_escalation_trigger.md
+    │   ├── 04_lead_qualification.md
+    │   └── 05_conversation_summary.md
     |
     ├── README.md
     ├── prompt_design.md
@@ -143,14 +172,14 @@ The current SOP includes:
 
 ---
 
-## 6. Setup Instructions
+## 7. Setup Instructions
 
-### 6.1 Clone the repository
+### 7.1 Clone the repository
 
     git clone <your-repo-url>
     cd closira-smb-support-agent
 
-### 6.2 Create virtual environment
+### 7.2 Create virtual environment
 
 Windows PowerShell:
 
@@ -164,13 +193,13 @@ Then activate:
 
     .venv\Scripts\Activate.ps1
 
-### 6.3 Install dependencies
+### 7.3 Install dependencies
 
     pip install -r requirements.txt
 
 ---
 
-## 7. Environment Configuration
+## 8. Environment Configuration
 
 Create a `.env` file from `.env.example`.
 
@@ -200,7 +229,7 @@ The `.env` file is ignored by Git and should not be committed.
 
 ---
 
-## 8. How to Run
+## 9. How to Run
 
 From the project root:
 
@@ -228,7 +257,7 @@ The panel should also show:
 
 ---
 
-## 9. How to Use the CLI
+## 10. How to Use the CLI
 
 After running the app, type customer messages in the terminal.
 
@@ -242,9 +271,9 @@ Type this to exit without generating a summary:
 
 ---
 
-## 10. Example Test Scenarios
+## 11. Example Test Scenarios
 
-### 10.1 In-SOP Question
+### 11.1 In-SOP Question
 
 Input:
 
@@ -264,7 +293,7 @@ Example output:
 
 ---
 
-### 10.2 Lead Qualification Flow
+### 11.2 Lead Qualification Flow
 
 Input sequence:
 
@@ -299,7 +328,7 @@ Gemini wording may vary, but the schema should remain consistent.
 
 ---
 
-### 10.3 Out-of-Scope Question
+### 11.3 Out-of-Scope Question
 
 Input:
 
@@ -318,7 +347,7 @@ Example output:
 
 ---
 
-### 10.4 Medical Question
+### 11.4 Medical Question
 
 Input:
 
@@ -336,7 +365,7 @@ Example output:
 
 ---
 
-### 10.5 Pricing Negotiation
+### 11.5 Pricing Negotiation
 
 Input:
 
@@ -354,7 +383,7 @@ Example output:
 
 ---
 
-### 10.6 Complaint or Frustrated Sentiment
+### 11.6 Complaint or Frustrated Sentiment
 
 Input:
 
@@ -372,7 +401,21 @@ Example output:
 
 ---
 
-## 11. Escalation Logging
+## 12. Test Transcripts
+
+The `test_transcripts/` folder includes one transcript for each required behaviour:
+
+1. `01_in_sop_question.md`
+2. `02_out_of_scope_question.md`
+3. `03_escalation_trigger.md`
+4. `04_lead_qualification.md`
+5. `05_conversation_summary.md`
+
+These transcripts are intended to make evaluation easier and show expected behaviour clearly.
+
+---
+
+## 13. Escalation Logging
 
 Escalations are logged locally in:
 
@@ -387,13 +430,17 @@ Each escalation event includes:
 - Customer profile
 - SOP gaps
 
-The real JSONL log file is ignored by Git.
+The real runtime JSONL log file is ignored by Git.
 
-This avoids committing runtime logs while keeping the logging mechanism available during local testing.
+A safe sample file is included at:
+
+    logs/sample_escalations.jsonl
+
+This gives reviewers visibility into the logging format without committing runtime logs.
 
 ---
 
-## 12. LangGraph Workflow
+## 14. LangGraph Workflow
 
 The workflow is orchestrated using LangGraph.
 
@@ -422,7 +469,7 @@ LangGraph controls the state transitions.
 
 ---
 
-## 13. Provider and Fallback Design
+## 15. Provider and Fallback Design
 
 The project uses a provider abstraction.
 
@@ -451,9 +498,9 @@ This design keeps the workflow usable even when the external LLM provider is una
 
 ---
 
-## 14. Current Limitations
+## 16. Current Limitations
 
-This is still a prototype.
+This is a prototype.
 
 Current limitations:
 
@@ -468,19 +515,25 @@ Current limitations:
 
 ---
 
-## 15. Next Planned Stage
+## 17. Future Improvements
 
-### Stage 4
+Given more time, I would add:
 
-- Add final test transcripts
-- Expand final documentation
-- Add sample escalation logs
-- Prepare final GitHub submission
-- Record walkthrough video
+- Semantic SOP retrieval using embeddings/vector search
+- Automated tests for all escalation and summary cases
+- Typed LangGraph state schema instead of dictionary state
+- Structured output validation for all LLM calls
+- Retry handling with exponential backoff
+- LangSmith or Langfuse observability
+- Human handoff dashboard
+- WhatsApp/email integration
+- Admin interface for SOP updates
+- Conversation analytics
+- Evaluation dataset for expected AI behaviours
 
 ---
 
-## 16. Design Philosophy
+## 18. Design Philosophy
 
 This project intentionally separates business logic from LLM usage.
 
@@ -495,5 +548,7 @@ The project also separates workflow orchestration from business logic.
 LangGraph controls the flow.
 
 The service layer controls the rules.
+
+The provider layer controls model usage.
 
 This separation makes the project easier to test, debug, and extend.
