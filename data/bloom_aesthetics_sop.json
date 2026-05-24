@@ -1,0 +1,41 @@
+{
+  "business_name": "Bloom Aesthetics Clinic",
+  "business_type": "Aesthetics clinic",
+  "hours": "Mon-Sat, 9 am-7 pm",
+  "services": {
+    "botox": {
+      "display_name": "Botox",
+      "starting_price": "£200",
+      "answer": "Botox starts from £200."
+    },
+    "fillers": {
+      "display_name": "Fillers",
+      "starting_price": "£250",
+      "answer": "Fillers start from £250."
+    },
+    "consultations": {
+      "display_name": "Consultations",
+      "starting_price": "Free",
+      "answer": "Consultations are free."
+    }
+  },
+  "booking": {
+    "channels": ["WhatsApp", "website"],
+    "answer": "Bookings can be made via WhatsApp or the website."
+  },
+  "cancellation": {
+    "answer": "A 24hr cancellation notice is required."
+  },
+  "escalation_rules": [
+    "complaint",
+    "medical question",
+    "pricing negotiation",
+    "more than 2 unanswered questions",
+    "explicit request for a human"
+  ],
+  "qualification_questions": {
+    "service_interest": "Which service are you interested in: Botox, Fillers, or Consultation?",
+    "booking_for": "Are you looking to book for yourself or someone else?",
+    "preferred_booking_channel": "What is your preferred booking channel: WhatsApp or website?"
+  }
+}
